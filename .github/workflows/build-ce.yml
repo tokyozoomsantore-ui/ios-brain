@@ -1,0 +1,29 @@
+name: Build iosmain.exe for Windows CE (ARM)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-ce:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/enlyze/windows-ce-build-environment-arm:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile iosmain.cpp for Windows CE (ARM)
+        run: |
+          arm-mingw32ce-g++ -std=gnu++17 -O2 -Wall \
+            -DUNICODE -D_UNICODE -D_WIN32_WCE=0x0600 \
+            -static-libgcc -static-libstdc++ \
+            -o iosmain-ce.exe iosmain.cpp
+
+      - name: Upload iosmain-ce.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: iosmain-ce-exe
+          path: iosmain-ce.exe
