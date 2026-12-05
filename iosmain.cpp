@@ -102,6 +102,21 @@ void DrawTextInRect(HDC hdc, const wchar_t* text, RECT rc, UINT flags, COLORREF 
     }
 }
 
+// CeGCC's coredll import library does not export CreateFontW, so
+// fonts are created through CreateFontIndirectW instead.
+HFONT MakeFont(int height, int weight) {
+    LOGFONTW lf;
+    ZeroMemory(&lf, sizeof(lf));
+    lf.lfHeight = height;
+    lf.lfWeight = weight;
+    lf.lfCharSet = DEFAULT_CHARSET;
+    lf.lfOutPrecision = OUT_DEFAULT_PRECIS;
+    lf.lfClipPrecision = CLIP_DEFAULT_PRECIS;
+    lf.lfQuality = DEFAULT_QUALITY;
+    lf.lfPitchAndFamily = DEFAULT_PITCH;
+    return CreateFontIndirectW(&lf);
+}
+
 // ---------------- App identity ----------------
 enum AppId {
     AppPhone = 0,
@@ -1452,11 +1467,11 @@ void HandleTap(HWND hwnd, int x, int y) {
 LRESULT CALLBACK MainWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     switch (msg) {
     case WM_CREATE: {
-        g_fontHuge = CreateFontW(-64, 0, 0, 0, FW_LIGHT, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH, L"");
-        g_fontBig = CreateFontW(-32, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH, L"");
-        g_fontMid = CreateFontW(-20, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH, L"");
-        g_fontSmall = CreateFontW(-15, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH, L"");
-        g_fontTiny = CreateFontW(-12, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH, L"");
+        g_fontHuge = MakeFont(-64, FW_LIGHT);
+        g_fontBig = MakeFont(-32, FW_NORMAL);
+        g_fontMid = MakeFont(-20, FW_NORMAL);
+        g_fontSmall = MakeFont(-15, FW_NORMAL);
+        g_fontTiny = MakeFont(-12, FW_NORMAL);
         SetTimer(hwnd, 1, 1000, nullptr);
         return 0;
     }
