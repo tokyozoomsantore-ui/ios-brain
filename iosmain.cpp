@@ -438,7 +438,7 @@ void DrawGlyph(HDC hdc, int app, int cx, int cy, int s) {
     }
 }
 
-void DrawIcon(HDC hdc, int app, int x, int y, int size, bool withLabel) {
+void DrawAppIcon(HDC hdc, int app, int x, int y, int size, bool withLabel) {
     DrawRoundRectColor(hdc, x, y, size, size, size / 4, AppColor(app));
     DrawGlyph(hdc, app, x + size / 2, y + size / 2, size - 14);
     if (withLabel) {
@@ -535,7 +535,7 @@ void DrawHome(HDC hdc, int w, int h) {
         }
         RECT rc;
         HomeIconRect(w, h, i, rc);
-        DrawIcon(hdc, apps[i], rc.left, rc.top, rc.right - rc.left, true);
+        DrawAppIcon(hdc, apps[i], rc.left, rc.top, rc.right - rc.left, true);
     }
 
     // Page dots.
@@ -555,7 +555,7 @@ void DrawHome(HDC hdc, int w, int h) {
     for (int i = 0; i < dockCount; ++i) {
         RECT rc;
         DockIconRect(w, h, i, rc);
-        DrawIcon(hdc, dock[i], rc.left, rc.top, rc.right - rc.left, false);
+        DrawAppIcon(hdc, dock[i], rc.left, rc.top, rc.right - rc.left, false);
     }
 }
 
